@@ -1,0 +1,112 @@
+# Medication Safety Assistant — Python dependencies
+# Target: Windows 10/11 x64 (Intel/AMD), CPython 3.11, CPU-first prototype.
+# Proposed direct-dependency pins; not a tested lockfile or security audit.
+# PowerShell (run from project folder):
+# py -3.11 -m venv .venv
+# .\.venv\Scripts\python.exe -m pip install --upgrade pip
+# .\.venv\Scripts\python.exe -m pip install paddlepaddle==3.0.0 -i https://www.paddlepaddle.org.cn/packages/stable/cpu/
+# .\.venv\Scripts\python.exe -m pip install -r requirements-windows.txt
+# Validate: python -m pip check
+# PostgreSQL, Redis, Node.js and model weights are separate installations.
+# Install Microsoft Visual C++ Redistributable 2015-2022 (x64) if needed.
+# Redis server and Celery workers: use WSL2/Linux for supported operation.
+# The Python API, OCR and ML can run natively on Windows.
+
+# 1. REST API and configuration
+fastapi==0.116.1
+uvicorn[standard]==0.35.0
+pydantic==2.11.7
+pydantic-settings==2.10.1
+python-dotenv==1.1.1
+python-multipart==0.0.20
+email-validator==2.2.0
+
+# 2. Database, migrations and private object storage
+SQLAlchemy==2.0.41
+alembic==1.16.2
+psycopg[binary]==3.2.9
+boto3==1.38.0
+
+# 3. Authentication and authorization
+PyJWT[crypto]==2.10.1
+pwdlib[argon2]==0.2.1
+
+# 4. Clinical knowledge base ingestion and rule evaluation
+# The deterministic clinical safety engine is custom Python code.
+httpx==0.28.1
+requests==2.32.5
+beautifulsoup4==4.13.4
+PyYAML==6.0.2
+rapidfuzz==3.13.0
+
+# 5. Scientific computing and data processing
+numpy==1.26.4
+pandas==2.2.3
+scipy==1.15.3
+openpyxl==3.1.5
+
+# 6. Prescription OCR, image preprocessing and PDF rendering
+# OpenCV contrib provides cv2; do not install a second OpenCV variant.
+# Install PaddlePaddle first using the official CPU index:
+# python -m pip install paddlepaddle==3.0.0 -i https://www.paddlepaddle.org.cn/packages/stable/cpu/
+paddlepaddle==3.0.0
+paddleocr==3.0.3
+paddlex[ocr]==3.0.3
+opencv-contrib-python==4.10.0.84
+Pillow==11.3.0
+pypdfium2==4.30.0
+
+# 7. NLP — rules, entity extraction and medicine-name normalization
+# spaCy 3.7 uses the NumPy 1.x-compatible Thinc series.
+spacy==3.7.5
+thinc==8.2.5
+# Optional general English pipeline: python -m spacy download en_core_web_sm
+# This general model is not a clinically validated medication NER model.
+
+# 8. Adherence ML and explainability
+scikit-learn==1.6.1
+# Windows x64 wheel; use device="cpu" in XGBoost.
+xgboost==3.0.2
+shap==0.47.2
+numba==0.61.2
+joblib==1.5.1
+matplotlib==3.10.3
+
+# 9. Reminders, background jobs and caregiver notifications
+# Celery Beat is included with Celery; no separate Beat package is needed.
+# Keep the existing Celery architecture. Celery does not officially support Windows.
+# Run the worker and Beat in WSL2/Linux with their own Python environment.
+# For native Windows development only, a solo worker may work (unsupported).
+# Native alternative: APScheduler with a persistent PostgreSQL job/outbox table.
+# Requires implementation changes; not a drop-in replacement for Celery.
+# APScheduler==3.11.0
+celery[redis]==5.5.3
+redis==5.2.1
+firebase-admin==6.8.0
+python-dateutil==2.9.0.post0
+tzdata==2025.2
+
+# 10. Development and testing
+pytest==8.4.1
+pytest-asyncio==1.0.0
+pytest-cov==6.2.1
+ruff==0.12.0
+
+# 11. Optional deep learning / research extensions (disabled by default)
+# Install in a separate virtual environment if needed for TrOCR or BiomedBERT.
+# For CPU PyTorch: python -m pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cpu
+# torch==2.7.1
+# torchvision==0.22.1
+# transformers==4.53.2
+# accelerate==1.8.1
+# datasets==3.6.0
+# sentencepiece==0.2.0
+# safetensors==0.5.3
+# networkx==3.4.2
+# pgvector==0.4.1
+# Model weights, dataset licenses and clinical rule validation are separate.
+# References:
+# https://www.paddleocr.ai/v3.0.3/en/quick_start.html
+# https://pypi.org/project/xgboost/3.0.2/
+# https://docs.celeryq.dev/en/stable/faq.html#does-celery-support-windows
+# Audit resolved dependencies before any deployment with real patient data.
